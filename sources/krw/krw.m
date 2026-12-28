@@ -22,6 +22,17 @@
 #import <string.h>
 #import <unistd.h>
 
+// Xcode 26 SDK compatibility shim: iOS 27 (24B156)精简了 vm_statistics64，
+// 去掉了 MTE tag-storage 字段，内核 host_statistics64 期望 0x1a0 字节 / 0x68 words。
+// Xcode 26 SDK 头文件仍含这些字段，会导致 sizeof 与 COUNT 不符并使 host_statistics64 失败。
+// 这里固定为 24B156 内核的实际布局，仅用于缓冲区大小与 COUNT，不改变任何内核读写逻辑。
+typedef struct { uint32_t words[0x68]; } krw_vm_statistics64_t;
+#define vm_statistics64_data_t krw_vm_statistics64_t
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT ((mach_msg_type_number_t)0x68)
+#undef HOST_EXTMOD_INFO64_COUNT
+#define HOST_EXTMOD_INFO64_COUNT ((mach_msg_type_number_t)0x0c)
+
 static NSString *const KRWErrorDomain = @"com.0xjohnny.krw";
 
 static const uint64_t kScratchChildAOffset = 0x800ULL;

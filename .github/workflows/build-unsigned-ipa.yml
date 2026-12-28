@@ -10,17 +10,17 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 26
+      - name: Select Xcode 26.6
         run: |
-          BEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$BEST" ]; then BEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          export DEVELOPMENT_TEAM=""
+          BEST=$(ls -d /Applications/Xcode_26.6.app /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           echo "选用: $BEST"
-          if [ -n "$BEST" ]; then sudo xcode-select -s "$BEST/Contents/Developer"; fi
+          sudo xcode-select -s "$BEST/Contents/Developer"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 

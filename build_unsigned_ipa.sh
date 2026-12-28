@@ -29,7 +29,7 @@ xcodebuild \
     -configuration Release \
     -sdk iphoneos \
     -arch arm64e \
-    -derivedDataPath "$DERIVED" \
+    CONFIGURATION_BUILD_DIR="$DERIVED/Build/Products/Release-iphoneos" \
     ARCHS=arm64e \
     ONLY_ACTIVE_ARCH=NO \
     IPHONEOS_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET" \

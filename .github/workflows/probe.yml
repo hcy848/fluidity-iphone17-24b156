@@ -2,18 +2,25 @@ name: Probe Xcode
 on: workflow_dispatch
 jobs:
   probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-latest, macos-26, macos-15]
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
     steps:
       - run: |
-          echo "=== runner: ${{ matrix.runner }} ==="
-          sw_vers
-          ls -d /Applications/Xcode*.app 2>/dev/null
-          for x in /Applications/Xcode*.app; do
-            echo "--- $x ---"
-            "$x/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | head -2
-            "$x/Contents/Developer/usr/bin/xcrun" --sdk iphoneos --show-sdk-version 2>/dev/null
+          for x in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.3.app /Applications/Xcode.app; do
+            [ -d "$x" ] || continue
+            echo "=== $x ==="
+            "$x/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | head -1
+            "$x/Contents/Developer/usr/bin/xcrun" --sdk iphoneos --show-sdk-version 2>/dev/null || true
           done
+          echo "=== vm_statistics64 layout on Xcode_26.6 ==="
+          cat > /tmp/probe.m <<'M'
+          #import <mach/mach_host.h>
+          #import <stdio.h>
+          int main(){
+            printf("sizeof=%lu HOST_VM_INFO64_COUNT=%u HOST_EXTMOD_INFO64_COUNT=%u\n",
+              (unsigned long)sizeof(vm_statistics64_data_t),
+              (unsigned)HOST_VM_INFO64_COUNT, (unsigned)HOST_EXTMOD_INFO64_COUNT);
+            return 0;
+          }
+          M
+          SDK=$(/Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcrun --sdk iphoneos --show-sdk-path)
+          /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/clang -isysroot "$SDK" -target arm64-apple-ios26.0 /tmp/probe.m -o /tmp/probe || true

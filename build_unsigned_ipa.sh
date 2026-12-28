@@ -39,7 +39,7 @@ xcodebuild \
     DEVELOPMENT_TEAM="" \
     PROVISIONING_PROFILE_SPECIFIER="" \
     VALIDATE_PRODUCT=NO \
-    build
+    build 2>&1 | tee build.log
 
 APP="$DERIVED/Build/Products/Release-iphoneos/Fluidity.app"
 test -f "$APP/Fluidity" || { echo "错误：未找到编译产物 Fluidity.app/Fluidity" >&2; exit 1; }

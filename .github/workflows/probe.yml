@@ -5,22 +5,24 @@ jobs:
     runs-on: macos-26
     steps:
       - run: |
-          for x in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.3.app /Applications/Xcode.app; do
+          for x in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.3.app; do
             [ -d "$x" ] || continue
             echo "=== $x ==="
-            "$x/Contents/Developer/usr/bin/xcodebuild" -version 2>/dev/null | head -1
-            "$x/Contents/Developer/usr/bin/xcrun" --sdk iphoneos --show-sdk-version 2>/dev/null || true
+            DEVELOPER_DIR="$x/Contents/Developer" /usr/bin/xcrun --sdk iphoneos --show-sdk-version
           done
-          echo "=== vm_statistics64 layout on Xcode_26.6 ==="
+          echo "=== vm_statistics64 layout (Xcode_26.6) ==="
           cat > /tmp/probe.m <<'M'
           #import <mach/mach_host.h>
           #import <stdio.h>
           int main(){
-            printf("sizeof=%lu HOST_VM_INFO64_COUNT=%u HOST_EXTMOD_INFO64_COUNT=%u\n",
+            printf("PROBE sizeof=%lu HOST_VM_INFO64_COUNT=%u HOST_EXTMOD_INFO64_COUNT=%u\n",
               (unsigned long)sizeof(vm_statistics64_data_t),
               (unsigned)HOST_VM_INFO64_COUNT, (unsigned)HOST_EXTMOD_INFO64_COUNT);
             return 0;
           }
           M
-          SDK=$(/Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcrun --sdk iphoneos --show-sdk-path)
-          /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/clang -isysroot "$SDK" -target arm64-apple-ios26.0 /tmp/probe.m -o /tmp/probe || true
+          export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
+          SDK=$(/usr/bin/xcrun --sdk iphoneos --show-sdk-path)
+          echo "SDK=$SDK"
+          /usr/bin/xcrun clang -isysroot "$SDK" -target arm64-apple-ios26.0 /tmp/probe.m -o /tmp/probe
+          /tmp/probe
